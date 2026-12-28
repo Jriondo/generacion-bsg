@@ -36,15 +36,15 @@ p{margin:8px 0 0}ol{margin:0;padding-left:22px}li{margin-top:6px}
   <h1>Generación Bajo Su Gloria</h1>
   <div id="guia">
     <p>Pon la app en tu pantalla de inicio, con su logo.</p>
-    <button class="b" id="instalar" hidden>Instalar la app</button>
     <section id="iphone"><h2>En iPhone</h2><ol><li>Abre esta página en <strong>Safari</strong>.</li><li>Toca <strong>Compartir</strong>, el cuadro con la flecha hacia arriba.</li><li>Toca <strong>Agregar a inicio</strong> y luego <strong>Agregar</strong>.</li></ol></section>
-    <section id="android"><h2>En Android</h2><ol><li>Abre esta página en <strong>Chrome</strong>.</li><li>Toca los <strong>tres puntos</strong> de arriba.</li><li>Toca <strong>Agregar a la pantalla principal</strong> o <strong>Instalar</strong>.</li></ol></section>
+    <section id="android"><h2>En Android</h2><a class="b" style="margin-top:10px" href="generacion-bsg.apk" download>Descargar la app (APK)</a><ol style="margin-top:14px"><li>Cuando termine de bajar, ábrela desde las <strong>descargas</strong>.</li><li>Si el teléfono lo pide, permite <strong>instalar apps de esta fuente</strong>.</li><li>Toca <strong>Instalar</strong> y luego <strong>Abrir</strong>.</li></ol></section>
   </div>
+  <button class="b dos" id="instalar" hidden>Instalar desde Chrome, sin APK</button>
   <a class="b" id="abrir" href="https://script.google.com/macros/s/AKfycbxmZWD8lgj8-y4Uc-DcZESpvIyZ5a8SOPEuYhTqnZwlBrtYL04Zz0pKyTfrRxl92P4u/exec">Abrir la app</a>
 </main>
 <script>
 const $ = id => document.getElementById(id), ua = navigator.userAgent;
-const puesta = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const puesta = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /[?&]app=1/.test(location.search);  // app=1: abierta desde el APK
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
 if (ios) $('android').hidden = true;
 if (android) $('iphone').hidden = true;
@@ -64,8 +64,8 @@ function app() {
 }
 // En Android, Chrome permite instalar con un solo toque.
 let pide;
-if (!puesta) addEventListener('beforeinstallprompt', e => { e.preventDefault(); pide = e; $('instalar').hidden = false; $('android').hidden = true; $('iphone').hidden = true; });
-if (!puesta) $('instalar').onclick = async () => { if (!pide) return; pide.prompt(); await pide.userChoice; pide = null; $('instalar').hidden = true; if (!ios) $('android').hidden = false; };
+if (!puesta) addEventListener('beforeinstallprompt', e => { e.preventDefault(); pide = e; $('instalar').hidden = false; });
+if (!puesta) $('instalar').onclick = async () => { if (!pide) return; pide.prompt(); await pide.userChoice; pide = null; $('instalar').hidden = true; };
 </script>
 </body>
 </html>
