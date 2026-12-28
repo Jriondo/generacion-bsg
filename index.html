@@ -33,6 +33,7 @@ p{margin:8px 0 0}ol{margin:0;padding-left:22px}li{margin-top:6px}
 <body>
 <img class="logo" src="bsg.svg" width="728" height="588" alt="Generación BSG. Vivimos por Cristo, 2 Corintios 5:15">
 <main>
+  <p>Esta página ahora está en <a href="https://generacion-bsg.github.io/">generacion-bsg.github.io</a></p>
   <h1>Generación Bajo Su Gloria</h1>
   <div id="guia">
     <p>Pon la app en tu pantalla de inicio, con su logo.</p>
@@ -49,6 +50,8 @@ const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.ma
 if (ios) $('android').hidden = true;
 if (android) $('iphone').hidden = true;
 // Desde el ícono se abre la app a pantalla completa, sin la barra del navegador.
+// La página se mudó. Quien ya tiene la app instalada desde aquí la sigue abriendo igual; los demás van al enlace nuevo.
+if (!puesta) location.replace('https://generacion-bsg.github.io/');
 if (puesta) app(); else $('abrir').classList.add('dos');
 function app() {
   const url = $('abrir').href;
