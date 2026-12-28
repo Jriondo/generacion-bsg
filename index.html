@@ -7,6 +7,7 @@
 <title>Generación Bajo Su Gloria</title>
 <meta name="description" content="Instala la app en tu celular.">
 <meta name="theme-color" content="#b00320">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Generación BSG">
 <meta property="og:title" content="Generación Bajo Su Gloria"><meta property="og:description" content="Instala la app en tu celular.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,6 +21,13 @@ h1{font-size:26px;line-height:1.15;margin:0;font-weight:800;text-wrap:balance}h2
 p{margin:8px 0 0}ol{margin:0;padding-left:22px}li{margin-top:6px}
 .b{display:block;width:100%;margin-top:18px;padding:13px 16px;border:0;border-radius:12px;background:#b00320;color:#fff;font:700 17px/1.3 system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
 .b.dos{background:#fff;color:#20141a;border:1.5px solid #dccdd2;margin-top:10px}:focus-visible{outline:3px solid #20141a;outline-offset:2px}
+/* Abierta desde el ícono: la app a pantalla completa, con el logo mientras carga */
+.app{display:block;padding:0;height:100vh;height:100dvh;overflow:hidden}
+#marco{position:fixed;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;background:#b00320}
+#franja{position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom);background:#b00320}
+#carga{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:26px;padding:24px;text-align:center;background:linear-gradient(120deg,#ffffff1f,#fff0 38%,#0000 55%,#00000061) #b00320;transition:opacity .3s}
+#carga.fin{opacity:0;pointer-events:none}#carga p{margin:0;max-width:300px}#carga .b{width:auto;margin:0;padding-inline:26px}
+.gira{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff4d;border-top-color:#fff;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.gira{animation-duration:4s}}
 </style>
 </head>
 <body>
@@ -40,12 +48,24 @@ const puesta = matchMedia('(display-mode: standalone)').matches || navigator.sta
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
 if (ios) $('android').hidden = true;
 if (android) $('iphone').hidden = true;
-// Desde el ícono se pasa directo a la app. Si la persona vuelve atrás, queda el botón.
-if (puesta) { $('guia').hidden = true; location.href = $('abrir').href; } else $('abrir').classList.add('dos');
+// Desde el ícono se abre la app a pantalla completa, sin la barra del navegador.
+if (puesta) app(); else $('abrir').classList.add('dos');
+function app() {
+  const url = $('abrir').href;
+  document.body.className = 'app';
+  document.body.innerHTML = '<div id="franja"></div><div id="carga" role="status"><img class="logo" src="bsg.svg" width="728" height="588" alt="Generación BSG"><div class="gira"></div><p id="dice">Abriendo la app…</p><button class="b dos" id="otra" hidden>Intentar de nuevo</button></div>';
+  $('otra').onclick = () => location.reload();
+  const falla = t => { $('dice').textContent = t; $('otra').hidden = false; document.querySelector('.gira').hidden = true; };
+  if (!navigator.onLine) { addEventListener('online', () => location.reload()); return falla('No hay internet. Revisa tu conexión.'); }
+  const m = document.createElement('iframe'); m.id = 'marco'; m.title = 'Generación Bajo Su Gloria'; m.allow = 'camera; clipboard-write; fullscreen'; m.src = url;
+  const tarda = setTimeout(() => falla('Está tardando más de lo normal.'), 25000);
+  m.onload = () => { clearTimeout(tarda); setTimeout(() => $('carga').classList.add('fin'), 400); };
+  document.body.prepend(m);
+}
 // En Android, Chrome permite instalar con un solo toque.
 let pide;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); pide = e; $('instalar').hidden = false; $('android').hidden = true; $('iphone').hidden = true; });
-$('instalar').onclick = async () => { if (!pide) return; pide.prompt(); await pide.userChoice; pide = null; $('instalar').hidden = true; if (!ios) $('android').hidden = false; };
+if (!puesta) addEventListener('beforeinstallprompt', e => { e.preventDefault(); pide = e; $('instalar').hidden = false; $('android').hidden = true; $('iphone').hidden = true; });
+if (!puesta) $('instalar').onclick = async () => { if (!pide) return; pide.prompt(); await pide.userChoice; pide = null; $('instalar').hidden = true; if (!ios) $('android').hidden = false; };
 </script>
 </body>
 </html>
