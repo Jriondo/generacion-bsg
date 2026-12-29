@@ -64,6 +64,12 @@ function app() {
   const tarda = setTimeout(() => falla('Está tardando más de lo normal.'), 25000);
   m.onload = () => { clearTimeout(tarda); setTimeout(() => $('carga').classList.add('fin'), 400); };
   document.body.prepend(m);
+  // La app avisa cuando hay una versión nueva. Como mucho una vez cada dos minutos, para no quedarse recargando.
+  addEventListener('message', e => {
+    if (e.data !== 'bsg-version-nueva' || !/^https:\/\/([a-z0-9-]+\.)*(script\.google\.com|googleusercontent\.com)$/.test(e.origin)) return;
+    if (Date.now() - (+sessionStorage.getItem('recarga') || 0) < 120000) return;
+    sessionStorage.setItem('recarga', Date.now()); location.reload();
+  });
 }
 // En Android, Chrome permite instalar con un solo toque.
 let pide;
